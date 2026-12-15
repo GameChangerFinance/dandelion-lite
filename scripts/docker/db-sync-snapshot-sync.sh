@@ -14,12 +14,16 @@ echo "ℹ️ Remember to periodically download this snapshot file (official sour
 echo
 echo "ℹ️ Downloading/resuming download of '${url}' in '${backupDir}${fileName}' ..."
 
+script_dir=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+source "$script_dir/../lib/download-tls.sh" || exit 1
+download_tls_options "$url" || exit 1
+
 aria2c \
     --continue=true \
     --max-connection-per-server=4 \
     --split=4 \
     --min-split-size=1M \
-    --check-certificate=true \
+    "${download_aria_tls[@]}" \
     --out="$fileName" \
     --dir="$backupDir" \
     "$url" && echo "'${fileName}': downloaded from '${url}'" > "${backupDir}${fileName}.txt" && echo "✅ Done!"

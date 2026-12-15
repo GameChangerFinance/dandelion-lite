@@ -31,6 +31,11 @@ if [[ -f .env ]]; then
   source .env
 fi
 
+# Pass the .env policy to the archive helper, including retry downloads.
+export TLS_CHECK_OFF=${TLS_CHECK_OFF:-false}
+source "$script_dir/../lib/download-tls.sh"
+download_tls_options "$remoteBackupURL"
+
 remoteBackupURL="${remoteBackupURL%/}/"
 backupDir="${backupDir%/}/"
 use_auth=0
@@ -50,7 +55,7 @@ download_metadata() {
   local aria_args=(
     --allow-overwrite=true
     --auto-file-renaming=false
-    --check-certificate=false
+    "${download_aria_tls[@]}"
     --dir="$tmpDir"
     --out="$dest"
   )

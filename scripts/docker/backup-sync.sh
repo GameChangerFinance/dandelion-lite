@@ -23,6 +23,10 @@ fi
 
 command -v aria2c >/dev/null 2>&1 || { echo "❌ Missing aria2c command. Install dependencies with ./scripts/dandoman.sh before downloading remote backups." >&2; exit 1; }
 
+script_dir=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+source "$script_dir/../lib/download-tls.sh"
+download_tls_options "$remoteBackupURL"
+
 remoteBackupURL="${remoteBackupURL%/}/"
 backupDir="${backupDir%/}/"
 backupFileName="${fileName}.tar.gz"
@@ -39,7 +43,7 @@ aria_args=(
   --max-connection-per-server=16
   --split=16
   --min-split-size=1M
-  --check-certificate=false
+  "${download_aria_tls[@]}"
   --out="$backupFileName"
   --dir="$backupDir"
 )

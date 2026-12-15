@@ -1,7 +1,7 @@
 # Fast, read-only checks that need no Cardano node, network peers or real .env.
 # They mirror the minimum asked for in CONTRIBUTING.md (bash -n on scripts),
 # plus Compose validation of the shipped .env examples and the isolated SSL
-# fixture tests documented in tests/ssl/README.md.
+# fixture tests documented in tests/ssl/README.md, including backup TLS policy.
 name: checks
 
 on:
@@ -40,5 +40,5 @@ jobs:
       - name: SSL unit checks
         run: bash tests/ssl/unit.sh
 
-      - name: SSL script checks
+      - name: SSL and backup script checks
         run: bash tests/ssl/scripts-check.sh

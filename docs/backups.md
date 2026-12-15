@@ -16,7 +16,9 @@ integrity handling are part of the public operational contract.
 - Download into the final target filename and let `aria2c` resume it.
 - If a completed download fails checksum verification, retry only that target file
   once after the wrapper removes it.
-- Hashes are authoritative; HTTP headers are only an optimization.
+- Hashes verify file integrity; the download channel must authenticate their source.
+- Verify HTTPS certificates for metadata and payloads by default; HTTP headers are
+  only an optimization.
 - Gate remote synchronization on remote `READY`, `MD5SUMS` and `SHA256SUMS`.
 - Use `MD5SUMS` only as a fast-change hint; final integrity is `SHA256SUMS`.
 - Regenerate local checksums before reporting a successful sync.
@@ -56,6 +58,20 @@ intent. Do not add unrelated service versions to `READY`.
 | `scripts/docker/create-backup-checksum.sh` | Canonical local producer of `READY`, `MD5SUMS` and `SHA256SUMS` |
 
 Do not reintroduce `sha256sum-backups.sh`.
+
+## Backup and snapshot transport
+
+Development deployments often sync over a trusted LAN using HTTP or a
+self-signed certificate. Set `TLS_CHECK_OFF` in `.env` for backup sync and
+snapshot downloads. When running `backup-sync.sh` directly, pass it in the
+process environment.
+
+| Setup | Setting | Behavior |
+| --- | --- | --- |
+| Production | Unset or `false` | Verify HTTPS certificates and block HTTPS-to-HTTP redirects. Explicit HTTP URLs warn about interception of data and credentials. |
+| Trusted LAN / development | `true` | Allow HTTP, unverified HTTPS and HTTPS-to-HTTP redirects, with a warning. |
+
+Use an HTTPS URL with a trusted certificate for production transfers.
 
 ## Verification
 
