@@ -4,6 +4,21 @@ Notable operator-facing changes to Dandelion Lite will be recorded here, followi
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
+### Security
+
+- Verify HTTPS certificates for backup and snapshot downloads by default and
+  block HTTPS-to-HTTP downgrades. Explicit HTTP URLs warn about interception.
+  Use `TLS_CHECK_OFF=true` only for trusted development networks that need
+  unverified HTTPS or HTTP redirects. Thanks to Fuma2514 for reporting the issue
+  and to Tex for keeping communication moving quickly.
+
+  Update the host checkout before the next backup or snapshot download. The
+  update requires no container rebuild, service restart or migration of existing
+  backups or volumes. For production downloads, use a trusted HTTPS certificate.
+  See [backup transport settings](docs/backups.md#backup-and-snapshot-transport).
+
 ### Added
 
 - GitHub Actions checks for pushes to `main` and pull requests: validate tracked
@@ -194,6 +209,7 @@ Notable operator-facing changes to Dandelion Lite will be recorded here, followi
 - Existing Certbot state is not imported into native HAProxy ACME. Operators
   should privately preserve any needed certificate material before migration.
 
-[Unreleased]: https://github.com/GameChangerFinance/dandelion-lite/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/GameChangerFinance/dandelion-lite/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/GameChangerFinance/dandelion-lite/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/GameChangerFinance/dandelion-lite/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/GameChangerFinance/dandelion-lite/releases/tag/v1.0.0

@@ -270,23 +270,27 @@ download_csnapshot() {
 
   echo ${VOLUME_FOLDER}
 
-  docker compose down
-
   echo "Network: ${NETWORK}"
 
-  if [[ "${NETWORK}" == "mainnet" ]]; then
-      SNAPSHOT_URL="https://downloads.csnapshots.io/mainnet/$(wget -qO- https://downloads.csnapshots.io/mainnet/mainnet-db-snapshot.json | jq -r '.[].file_name')"
+  local snapshot_base snapshot_index snapshot_metadata snapshot_file
+  source "$script_dir/lib/download-tls.sh" || return 1
+  if [[ "$NETWORK" == mainnet ]]; then
+    snapshot_base=https://downloads.csnapshots.io/mainnet/
+    snapshot_index=mainnet-db-snapshot.json
   else
-      SNAPSHOT_URL="https://downloads.csnapshots.io/testnet/$(wget -qO- https://downloads.csnapshots.io/testnet/testnet-db-snapshot.json | jq -r '.[].file_name')"  
+    snapshot_base=https://downloads.csnapshots.io/testnet/
+    snapshot_index=testnet-db-snapshot.json
   fi
+  download_tls_options "$snapshot_base" || return 1
+  snapshot_metadata=$(curl -q "${download_curl_tls[@]}" -fsSL "$snapshot_base$snapshot_index") || return 1
+  snapshot_file=$(jq -er '.[].file_name' <<< "$snapshot_metadata") || return 1
+  SNAPSHOT_URL="$snapshot_base$snapshot_file"
 
-  # size=$(curl -sI "$SNAPSHOT_URL" | awk '/content-length/ {print $2}' | tr -d '\r')
-  # curl -L "$SNAPSHOT_URL" | pv -s "$size" | zstd -d -c | tar -x -C "${VOLUME_FOLDER}/"
   echo "Snapshot URL: ${SNAPSHOT_URL}"
-  size=$(curl -sI "$SNAPSHOT_URL" | awk 'BEGIN{IGNORECASE=1} /^content-length:/ {print $2}' | tr -d '\r')
-  curl -sL "$SNAPSHOT_URL" | pv -s "$size" | zstd -d -c | tar -x -C "${VOLUME_FOLDER}/"
+  size=$(curl -q "${download_curl_tls[@]}" -fsSI "$SNAPSHOT_URL" | awk 'BEGIN{IGNORECASE=1} /^content-length:/ {print $2}' | tr -d '\r')
+  docker compose down || return 1
+  (set -o pipefail; curl -q "${download_curl_tls[@]}" -fsSL "$SNAPSHOT_URL" | pv -s "$size" | zstd -d -c | tar -x -C "${VOLUME_FOLDER}/") || return 1
 
-  # wget -c -O - "$SNAPSHOT_URL" | zstd -d -c | tar -x -C "${VOLUME_FOLDER}/"
 
   cd ${VOLUME_FOLDER} && rm -rf _data 
   cd ${VOLUME_FOLDER} && mv db _data
